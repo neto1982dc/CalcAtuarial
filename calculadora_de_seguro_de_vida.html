@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vida Segura · Calculadora de Prêmio</title>
+
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+<script>
+if (!window.sbClient) {
+  window.sbClient = window.supabase.createClient(
+    'https://reweezznrmhbdnmwoxyg.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJld2Vlenpucm1oYmRubXdveHlnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2NDA1ODcsImV4cCI6MjA5MDIxNjU4N30.cp9G3b8qlacdMfqrk8rB5BGxH047c2_TXP7fow6lNwE'
+  )
+}
+const db = window.sbClient
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Design System Moderno e Premium */
+:root {
+  --bg: #0b0d10;
+  --surface: #15181e;
+  --surface-hover: #1f232b;
+  --primary: #d4af37; /* Dourado Premium */
+  --primary-hover: #efca4d;
+  --text-main: #f5f5f7;
+  --text-muted: #8e95a5;
+  --error: #f05050;
+  --radius: 16px;
+  --shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  --transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1rem;
+}
+
+.page {
+  width: 100%;
+  max-width: 520px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8rem;
+  font-weight: 500;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+  letter-spacing: -0.5px;
+}
+
+.header p {
+  color: var(--text-muted);
+  font-weight: 300;
+  font-size: 1.1rem;
+}
+
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 2.5rem;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 500;
+  margin-bottom: 0.6rem;
+  color: var(--text-main);
+}
+
+.gender-toggle {
+  display: flex;
+  gap: 1rem;
+}
+
+.gender-btn {
+  flex: 1;
+  background: transparent;
+  border: 1px solid var(--surface-hover);
+  color: var(--text-muted);
+  padding: 1rem;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.gender-btn:hover {
+  border-color: rgba(212, 175, 55, 0.5);
+  color: #fff;
+}
+
+.gender-btn.active {
+  background: rgba(212, 175, 55, 0.1);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.slider-container {
+  position: relative;
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+#ageSlider {
+  width: 100%;
+  -webkit-appearance: none;
+  background: transparent;
+  position: absolute;
+  z-index: 2;
+  height: 40px;
+  cursor: pointer;
+}
+
+#ageSlider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  border: 4px solid var(--primary);
+  margin-top: -8px;
+  transition: transform 0.1s ease;
+}
+
+#ageSlider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  border: 4px solid var(--primary);
+  transition: transform 0.1s ease;
+}
+
+#ageSlider::-webkit-slider-thumb:active {
+  transform: scale(1.2);
+}
+
+#ageSlider:focus {
+  outline: none;
+}
+
+.slider-track {
+  width: 100%;
+  height: 8px;
+  background: #000;
+  border-radius: 4px;
+  position: absolute;
+  overflow: hidden;
+  z-index: 1;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.slider-fill {
+  height: 100%;
+  background: var(--primary);
+  width: 0%;
+  pointer-events: none;
+  border-radius: 4px;
+}
+
+.input-field {
+  width: 100%;
+  background: #000;
+  border: 1px solid var(--surface-hover);
+  color: #fff;
+  padding: 1.1rem 1.2rem;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: var(--transition);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: #050608;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+}
+
+select.input-field option {
+  background: var(--surface);
+  color: #fff;
+}
+
+.error-msg {
+  color: var(--error);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+  display: none;
+  font-weight: 400;
+}
+
+.btn-submit {
+  width: 100%;
+  background: var(--primary);
+  color: #0b0d10;
+  border: none;
+  padding: 1.2rem;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: var(--transition);
+  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+}
+
+.btn-submit:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+}
+
+/* RESULT CARD */
+#resultCard {
+  margin-top: 2rem;
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.12) 0%, rgba(212, 175, 55, 0.03) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: var(--radius);
+  padding: 2rem;
+  display: none;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+#resultCard.show {
+  display: block;
+}
+
+#resultCard.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.result-header {
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.result-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  margin-bottom: 0.3rem;
+  color: #fff;
+}
+
+.result-header p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.premium-large {
+  font-size: 3.2rem;
+  font-family: 'Playfair Display', serif;
+  color: var(--primary);
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.premium-large span:first-child {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 400;
+}
+
+.premium-large span:last-child {
+  font-size: 1rem;
+  color: var(--text-muted);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 400;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.metric-box {
+  background: rgba(0,0,0,0.4);
+  padding: 1.2rem 1rem;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+
+.metric-box span {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-box strong {
+  font-size: 1.15rem;
+  color: #fff;
+  font-weight: 500;
+}
+
+.age-display-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.age-value {
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 1.2rem;
+  background: rgba(212, 175, 55, 0.1);
+  padding: 0.2rem 0.8rem;
+  border-radius: 20px;
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <h1>Vida Segura</h1>
+    <p>Calcule seu prêmio e assegure o seu futuro</p>
+  </div>
+
+  <div class="card">
+    <div class="form-group">
+      <label>Sexo Biológico</label>
+      <div class="gender-toggle">
+        <button id="btnM" class="gender-btn" onclick="setSex('M')">Masculino</button>
+        <button id="btnF" class="gender-btn" onclick="setSex('F')">Feminino</button>
+      </div>
+      <div id="errSex" class="error-msg">Por favor, selecione seu sexo biológico.</div>
+    </div>
+
+    <div class="form-group">
+      <div class="age-display-flex">
+        <label style="margin-bottom: 0;">Idade Atual</label>
+        <span id="ageLabelVal" class="age-value">30 anos</span>
+      </div>
+      <div class="slider-container">
+        <input type="range" id="ageSlider" min="18" max="70" value="30" oninput="updateAge(this.value)">
+        <div class="slider-track">
+          <div id="sliderFill" class="slider-fill" style="width: 23.07%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="capital">Capital Segurado Desejado</label>
+      <input type="text" id="capital" class="input-field" placeholder="Ex: R$ 500.000,00" oninput="maskCurrency(this)">
+      <div id="errCapital" class="error-msg">Informe um capital válido (entre R$ 10.000 e R$ 10.000.000).</div>
+    </div>
+
+    <div class="form-group">
+      <label for="prazo">Tempo de Cobertura</label>
+      <select id="prazo" class="input-field" style="appearance: auto;">
+        <option value="10">10 anos</option>
+        <option value="20">20 anos</option>
+        <option value="30">30 anos</option>
+        <option value="vitalicio">Vitalício (Toda a Vida)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="email">E-mail para cotação</label>
+      <input type="email" id="email" class="input-field" placeholder="seu.melhor@email.com">
+      <div id="errEmail" class="error-msg">Informe um endereço de e-mail válido.</div>
+    </div>
+
+    <button class="btn-submit" onclick="calcular()">Calcular Prêmio de Risco</button>
+
+    <div id="resultCard">
+      <div class="result-header">
+        <h2 id="rpName">Masculino, 30 anos</h2>
+        <p id="rpSub">Capital: R$ 500K · 10 anos de cobertura</p>
+      </div>
+      <div>
+        <div class="premium-large">
+          <span>R$</span> 
+          <span id="premiumValue">0,00</span>
+          <span>/mês</span>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Prêmio referencial de risco, sujeito a análise e aprovação.</p>
+        
+        <div class="metrics">
+          <div class="metric-box">
+            <span>Cobertura</span>
+            <strong id="metCapital">500K</strong>
+          </div>
+          <div class="metric-box">
+            <span>Idade Final</span>
+            <strong id="metIdade">40 anos</strong>
+          </div>
+          <div class="metric-box">
+            <span>Taxa do Risco</span>
+            <strong id="metTaxa">0.05%</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let sex = null;
+
+// Ao carregar, ajustar slider initial
+document.addEventListener("DOMContentLoaded", () => {
+    updateAge(document.getElementById('ageSlider').value);
+});
+
+function updateAge(v) {
+  document.getElementById('ageLabelVal').textContent = v + ' anos';
+  // O range é de 18 a 70. Porcentagem = (valor - min) / (max - min) * 100
+  const pct = ((v - 18) / (70 - 18) * 100).toFixed(2);
+  document.getElementById('sliderFill').style.width = pct + '%';
+}
+
+function setSex(s) {
+  sex = s;
+  document.getElementById('btnM').classList.toggle('active', s === 'M');
+  document.getElementById('btnF').classList.toggle('active', s === 'F');
+  document.getElementById('errSex').style.display = 'none';
+}
+
+function maskCurrency(el) {
+  let digits = el.value.replace(/\D/g, '');
+  if (!digits) { el.value = ''; return; }
+  let num = parseInt(digits, 10);
+  let reais = Math.floor(num / 100);
+  let centavos = num % 100;
+  let formatted = reais.toLocaleString('pt-BR') + ',' + String(centavos).padStart(2, '0');
+  el.value = formatted;
+  document.getElementById('errCapital').style.display = 'none';
+}
+
+function parseCur(s) { 
+  if(!s) return 0;
+  let clean = s.replace(/\./g,'').replace(',','.'); 
+  return Math.round(parseFloat(clean) * 100) / 100 || 0; 
+}
+
+function fmtBRL(n) {
+  return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtBRLShort(n) {
+  if (n >= 1000000) return 'R$ ' + (n / 1000000).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + 'M';
+  if (n >= 1000)    return 'R$ ' + (n / 1000).toLocaleString('pt-BR', {maximumFractionDigits: 0}) + 'K';
+  return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+// Tabela referencial de probabilidade (Mortalidade por 1000)
+const tabua = {
+  M: {18: 0.90, 30: 1.26, 40: 3.08, 50: 8.26, 60: 20.38, 70: 48.94},
+  F: {18: 0.35, 30: 0.53, 40: 1.67, 50: 5.31, 60: 14.93, 70: 39.87}
+};
+
+// Interpolação linear de idades que não estão na tabela para corrigir falhas de divisão
+function getQx(s, x) {
+  const t = tabua[s];
+  if (t[x] !== undefined) return t[x];
+  
+  const ages = Object.keys(t).map(Number).sort((a,b)=>a-b);
+  if (x <= ages[0]) return t[ages[0]];
+  if (x >= ages[ages.length-1]) return t[ages[ages.length-1]];
+  
+  let x0, x1;
+  for(let i=0; i<ages.length-1; i++) {
+    if (x >= ages[i] && x <= ages[i+1]) {
+      x0 = ages[i]; x1 = ages[i+1]; break;
+    }
+  }
+  const y0 = t[x0], y1 = t[x1];
+  return y0 + (y1 - y0) * ((x - x0) / (x1 - x0));
+}
+
+function calcPremio(age, s, cs, prazo) {
+  const i = .03, v = 1 / (1 + i), ld = 1.25;
+  let Ax = 0, ax = 0, kpx = 1;
+  
+  for (let k = 0; k < prazo; k++) {
+    const x = Math.min(age + k, 70); 
+    const qx = getQx(s, x) / 1000 * ld;
+    
+    ax += Math.pow(v, k) * kpx;      // Fator de Anuidade
+    Ax += Math.pow(v, k + 1) * kpx * qx; // Fator de Seguro Vivo
+    kpx *= (1 - qx); // Probabilidade de sobrevida cumulativa
+  }
+  
+  let pMensal = 0;
+  if (ax > 0) {
+    pMensal = (Ax / ax) * cs / 12; // Prêmio mensal de risco
+  }
+  
+  return { 
+    premioMensal: pMensal, 
+    taxaRisco: ax > 0 ? (Ax / ax) * 100 : 0 
+  };
+}
+
+async function calcular() {
+  const age  = parseInt(document.getElementById('ageSlider').value);
+  const cap  = parseCur(document.getElementById('capital').value);
+  const prazo = document.getElementById('prazo').value;
+  const mail = document.getElementById('email').value.trim();
+  let ok = true;
+
+  if (!sex) { 
+    document.getElementById('errSex').style.display = 'block'; 
+    ok = false; 
+  }
+
+  if (!document.getElementById('capital').value || cap < 10000 || cap > 10000000) { 
+    document.getElementById('errCapital').style.display = 'block'; 
+    ok = false; 
+  } else {
+    document.getElementById('errCapital').style.display = 'none';
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { 
+    document.getElementById('errEmail').style.display = 'block'; 
+    ok = false; 
+  } else {
+    document.getElementById('errEmail').style.display = 'none';
+  }
+
+  if (!ok) return;
+
+  const prazoAnos  = prazo === 'vitalicio' ? Math.min(120 - age, 80) : parseInt(prazo);
+  const idadeFinal = prazo === 'vitalicio' ? 120 : age + parseInt(prazo);
+  const { premioMensal, taxaRisco } = calcPremio(age, sex, cap, prazoAnos);
+
+  document.getElementById('rpName').textContent = `${sex === 'M' ? 'Masculino' : 'Feminino'}, ${age} anos`;
+  document.getElementById('rpSub').textContent  = `Capital de Seguro: ${fmtBRLShort(cap)} · ${prazo === 'vitalicio' ? 'Cobertura Vitalícia' : prazo + ' anos de prazo'}`;
+  document.getElementById('premiumValue').textContent = fmtBRL(premioMensal);
+  document.getElementById('metTaxa').textContent    = taxaRisco.toFixed(3) + '%';
+  document.getElementById('metCapital').textContent = fmtBRLShort(cap);
+  document.getElementById('metIdade').textContent   = Math.min(idadeFinal, 120) + ' anos';
+
+  // SALVAR NO BANCO SUPABASE
+  try {
+    const { error } = await db.from('simulacoes_seguro').insert([{
+      idade: age,
+      sexo: sex,
+      capital: cap,
+      prazo: prazoAnos,
+      premio_mensal: premioMensal,
+      taxa_risco: taxaRisco,
+      email: mail
+    }]);
+    if (error) console.error('Supabase Insert Error:', error);
+  } catch (e) {
+    console.error('Erro de conexão Supabase:', e);
+  }
+
+  // Animação de entrada do card de resultado
+  const rc = document.getElementById('resultCard');
+  rc.classList.remove('visible');
+  
+  // Re-flow para resetar animação caso já esteja na tela
+  void rc.offsetWidth;
+  
+  rc.classList.add('show');
+  setTimeout(() => rc.classList.add('visible'), 50);
+  
+  // Rolar tela para baixo para focar no resultado
+  setTimeout(() => {
+    rc.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, 100);
+}
+</script>
+</body>
+</html>
